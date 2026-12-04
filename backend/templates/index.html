@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>RepoGuard | Ethical Security Lab</title>
+
+<style>
+
+/* GLOBAL */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #050807;
+    color: #d5ffe8;
+    font-family: Consolas, monospace;
+    overflow-x: hidden;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(0,255,120,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,255,120,.04) 1px, transparent 1px);
+    background-size: 35px 35px;
+    pointer-events: none;
+    z-index: -1;
+}
+
+.container {
+    width: 90%;
+    max-width: 1200px;
+    margin: auto;
+}
+
+/* NAVBAR */
+
+nav {
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #163c29;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+    color: #00ff88;
+    letter-spacing: 2px;
+}
+
+.logo span {
+    color: white;
+}
+
+.nav-status {
+    color: #00ff88;
+    font-size: 13px;
+}
+
+/* HERO */
+
+.hero {
+    padding: 85px 0 55px;
+}
+
+.tag {
+    color: #00ff88;
+    font-size: 13px;
+    letter-spacing: 3px;
+    margin-bottom: 20px;
+}
+
+.hero h1 {
+    font-size: clamp(38px, 7vw, 75px);
+    line-height: 1.1;
+    margin-bottom: 25px;
+}
+
+.hero h1 span {
+    color: #00ff88;
+    text-shadow: 0 0 25px #00ff8870;
+}
+
+.hero p {
+    color: #8da99a;
+    max-width: 650px;
+    line-height: 1.8;
+}
+
+/* TERMINAL */
+
+.terminal {
+    margin-top: 40px;
+    background: #09120e;
+    border: 1px solid #145b38;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 0 35px #00ff8810;
+}
+
+.terminal-header {
+    background: #102019;
+    padding: 14px 20px;
+    display: flex;
+    justify-content: space-between;
+    color: #00ff88;
+    font-size: 13px;
+}
+
+.terminal-body {
+    padding: 25px;
+    min-height: 170px;
+    line-height: 2;
+    color: #00ff88;
+    font-size: 14px;
+}
+
+.terminal-body .muted {
+    color: #789487;
+}
+
+.cursor {
+    display: inline-block;
+    width: 8px;
+    height: 16px;
+    background: #00ff88;
+    animation: blink 1s infinite;
+    vertical-align: middle;
+}
+
+@keyframes blink {
+    50% {
+        opacity: 0;
+    }
+}
+
+/* FEATURES */
+
+.section {
+    margin-top: 70px;
+}
+
+.section-title {
+    font-size: 23px;
+    margin-bottom: 25px;
+}
+
+.section-title span {
+    color: #00ff88;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+}
+
+.card {
+    background: #0a1510;
+    border: 1px solid #17442d;
+    border-radius: 10px;
+    padding: 25px;
+    transition: .3s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    border-color: #00ff88;
+    box-shadow: 0 0 20px #00ff8815;
+}
+
+.card h3 {
+    color: #00ff88;
+    margin-bottom: 15px;
+}
+
+.card p {
+    color: #8da99a;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* SCANNER */
+
+.scanner {
+    margin-top: 70px;
+    background: #09120e;
+    border: 1px solid #145b38;
+    border-radius: 12px;
+    padding: 35px;
+}
+
+.scanner h2 {
+    margin-bottom: 12px;
+}
+
+.scanner p {
+    color: #8da99a;
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+input[type="file"] {
+    width: 100%;
+    padding: 18px;
+    background: #050807;
+    border: 1px dashed #00a85b;
+    color: #baffd7;
+    margin-bottom: 20px;
+}
+
+button {
+    background: #00ff88;
+    color: #00190c;
+    padding: 14px 28px;
+    border: none;
+    font-family: inherit;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .3s;
+}
+
+button:hover {
+    background: white;
+    box-shadow: 0 0 20px #00ff88;
+}
+
+/* RESULTS */
+
+.results {
+    margin-top: 30px;
+}
+
+.issue {
+    background: #101b14;
+    border-left: 4px solid #ff5555;
+    padding: 20px;
+    margin-top: 15px;
+    border-radius: 5px;
+}
+
+.issue h3 {
+    color: #ff7777;
+    margin: 8px 0;
+}
+
+.issue p {
+    margin: 7px 0;
+}
+
+.severity {
+    color: #ff7777;
+    font-weight: bold;
+}
+
+.error {
+    color: #ff6969;
+    margin-top: 15px;
+}
+
+/* DEPENDENCY REPORT */
+
+.dependency-report {
+    margin-top: 45px;
+    padding: 25px;
+    background: #09120e;
+    border: 1px solid #145b38;
+    border-radius: 10px;
+}
+
+.dependency-report h2 {
+    color: #00ff88;
+    margin-bottom: 20px;
+}
+
+.dependency-report a {
+    color: #00ff88;
+    text-decoration: none;
+}
+
+.dependency-report a:hover {
+    text-decoration: underline;
+}
+
+/* FOOTER */
+
+footer {
+    margin-top: 90px;
+    padding: 30px;
+    text-align: center;
+    border-top: 1px solid #163c29;
+    color: #648574;
+    font-size: 12px;
+}
+
+footer span {
+    color: #00ff88;
+}
+
+/* MOBILE */
+
+@media(max-width:600px) {
+
+    .nav-status {
+        font-size: 10px;
+    }
+
+    .hero {
+        padding-top: 55px;
+    }
+
+    .scanner {
+        padding: 20px;
+    }
+
+    .dependency-report {
+        padding: 18px;
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- NAVBAR -->
+
+<nav>
+
+    <div class="logo">
+        REPO<span>GUARD</span>
+    </div>
+
+    <div class="nav-status">
+        ● SECURITY SYSTEM ONLINE
+    </div>
+
+</nav>
+
+
+<!-- HERO -->
+
+<section class="hero">
+
+    <div class="tag">
+        [ ETHICAL HACKING / APPLICATION SECURITY ]
+    </div>
+
+    <h1>
+        THINK LIKE A<br>
+        <span>HACKER.</span><br>
+        CODE SECURE.
+    </h1>
+
+    <p>
+        An intelligent source code security auditing platform.
+        Identify insecure coding patterns, analyze vulnerabilities
+        and strengthen your software security.
+    </p>
+
+</section>
+
+
+<!-- TERMINAL -->
+
+<div class="terminal">
+
+    <div class="terminal-header">
+        <span>REPOGUARD_TERMINAL</span>
+        <span>SESSION ACTIVE</span>
+    </div>
+
+    <div class="terminal-body">
+
+        <div class="muted">
+            root@repoguard:~$
+        </div>
+
+        <div id="terminalText"></div>
+
+        <span class="cursor"></span>
+
+    </div>
+
+</div>
+
+
+<!-- FEATURES -->
+
+<section class="section">
+
+    <h2 class="section-title">
+        SECURITY <span>MODULES</span>
+    </h2>
+
+    <div class="cards">
+
+        <div class="card">
+
+            <h3>01 / CODE AUDIT</h3>
+
+            <p>
+                Analyze source code and identify
+                potentially insecure coding patterns.
+            </p>
+
+        </div>
+
+        <div class="card">
+
+            <h3>02 / SECRET DETECTION</h3>
+
+            <p>
+                Identify potentially exposed passwords,
+                API keys and hardcoded credentials.
+            </p>
+
+        </div>
+
+        <div class="card">
+
+            <h3>03 / RISK ANALYSIS</h3>
+
+            <p>
+                Classify detected findings by severity
+                and prioritize security improvements.
+            </p>
+
+        </div>
+
+        <div class="card">
+
+            <h3>04 / SECURITY REPORT</h3>
+
+            <p>
+                Review security findings and
+                recommended corrective actions.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- LOCAL FILE SCANNER -->
+
+<section class="scanner">
+
+    <h2>INITIALIZE CODE SCAN</h2>
+
+    <p>
+        Upload a source-code file for security analysis.
+        Supported: Python, JavaScript, Java, C, C++ and PHP.
+    </p>
+
+    <form method="POST" enctype="multipart/form-data">
+
+        <input
+            type="file"
+            name="code_file"
+            accept=".py,.js,.ts,.java,.c,.cpp,.php"
+            required
+        >
+
+        <button type="submit">
+            ▶ ANALYZE SOURCE CODE
+        </button>
+
+    </form>
+
+    {% if error %}
+
+        <p class="error">{{ error }}</p>
+
+    {% endif %}
+
+
+    {% if results %}
+
+    <div class="results">
+
+        <h2>SCAN RESULTS</h2>
+
+        <p>File: {{ filename }}</p>
+
+        <p>Files Scanned: {{ results.scanned }}</p>
+
+        <p>Issues Found: {{ results.findings|length }}</p>
+
+        {% for item in results.findings %}
+
+            <div class="issue">
+
+                <p class="severity">
+                    [{{ item.severity }}]
+                </p>
+
+                <h3>{{ item.issue }}</h3>
+
+                <p>File: {{ item.file }}</p>
+
+                <p>Line: {{ item.line }}</p>
+
+                <p>Recommendation: {{ item.fix }}</p>
+
+                <p>Context: {{ item.context }}</p>
+
+            </div>
+
+        {% else %}
+
+            <p>No matching security patterns detected.</p>
+
+        {% endfor %}
+
+    </div>
+
+    {% endif %}
+
+</section>
+
+
+<!-- GITHUB REPOSITORY SCANNER -->
+
+<div style="
+    margin-top: 45px;
+    padding: 30px;
+    background: #09120e;
+    border: 1px solid #145b38;
+    border-radius: 12px;
+">
+
+    <h2>GITHUB REPOSITORY SCANNER</h2>
+
+    <p style="
+        color: #8da99a;
+        margin-top: 12px;
+        margin-bottom: 22px;
+        font-size: 14px;
+    ">
+
+        Enter a public GitHub repository URL
+        to perform security analysis.
+
+    </p>
+
+
+    <form method="POST">
+
+        <input
+            type="hidden"
+            name="scan_type"
+            value="github"
+        >
+
+        <input
+            type="url"
+            name="github_url"
+            placeholder="https://github.com/owner/repository"
+            required
+            style="
+                width: 100%;
+                padding: 16px;
+                background: #050807;
+                border: 1px solid #145b38;
+                color: #00ff88;
+                margin-bottom: 20px;
+                font-family: Consolas, monospace;
+            "
+        >
+
+        <button type="submit">
+            ▶ SCAN GITHUB REPOSITORY
+        </button>
+
+    </form>
+
+
+    {% if github_error %}
+
+        <p class="error">
+            {{ github_error }}
+        </p>
+
+    {% endif %}
+
+
+    <!-- =================================== -->
+    <!-- GITHUB RESULTS: OUTER CONDITION     -->
+    <!-- =================================== -->
+
+{% if github_results %}
+
+<div class="results">
+
+    <!-- GITHUB SECURITY REPORT -->
+
+    <h2>GITHUB SECURITY REPORT</h2>
+
+    <br>
+
+    <p>
+        Repository: {{ github_results.repo }}
+    </p>
+
+    <p>
+        Branch: {{ github_results.branch }}
+    </p>
+
+    <p>
+        Files Scanned: {{ github_results.scanned }}
+    </p>
+
+    <p>
+        Issues Found: {{ github_results.findings|length }}
+    </p>
+
+
+    {% if github_results.limited %}
+
+        <p class="error">
+            Scan was limited by RepoGuard's file or size limits.
+            Results may be incomplete.
+        </p>
+
+    {% endif %}
+
+
+    <!-- SOURCE CODE FINDINGS -->
+
+    {% for finding in github_results.findings %}
+
+        <div class="issue">
+
+            <p class="severity">
+                [{{ finding.severity }}]
+            </p>
+
+            <h3>{{ finding.issue }}</h3>
+
+            <p>Rule: {{ finding.id }}</p>
+
+            <p>File: {{ finding.file }}</p>
+
+            <p>Line: {{ finding.line }}</p>
+
+            <p>Recommendation: {{ finding.fix }}</p>
+
+            <p>Context: {{ finding.context }}</p>
+
+        </div>
+
+    {% else %}
+
+        <p style="color: #00ff88; margin-top: 20px;">
+            No matching security patterns detected.
+        </p>
+
+    {% endfor %}
+
+
+    <!-- DEPENDENCY SECURITY REPORT -->
+    <!-- OUTSIDE SOURCE CODE LOOP -->
+
+    <section class="dependency-report">
+
+        <h2>DEPENDENCY SECURITY REPORT</h2>
+
+        <p>
+            Manifest Files:
+            {{ github_results.dependency_manifest_count }}
+        </p>
+
+        <p>
+            Dependencies Checked:
+            {{ github_results.dependencies_scanned }}
+        </p>
+
+
+        {% if github_results.dependency_findings %}
+
+            {% for dependency in github_results.dependency_findings %}
+
+                <div class="issue">
+
+                    <p class="severity">
+                        [{{ dependency.severity }}]
+                    </p>
+
+                    <h3>{{ dependency.id }}</h3>
+
+                    <p>
+                        Package: {{ dependency.package }}
+                    </p>
+
+                    <p>
+                        Version: {{ dependency.version }}
+                    </p>
+
+                    <p>
+                        Ecosystem: {{ dependency.ecosystem }}
+                    </p>
+
+                    <p>
+                        Summary: {{ dependency.summary }}
+                    </p>
+
+                    <p>
+                        Dependency File: {{ dependency.file }}
+                    </p>
+
+                    {% for reference in dependency.references %}
+
+                        <p>
+                            <a
+                                href="{{ reference }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                View Security Advisory
+                            </a>
+                        </p>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+
+        {% elif github_results.dependency_errors %}
+
+            <p class="error">
+                Dependency checks could not be completed.
+                Results may be incomplete.
+            </p>
+
+
+        {% elif github_results.dependency_manifest_count == 0 %}
+
+            <p>
+                No supported dependency manifests found.
+            </p>
+
+
+        {% elif github_results.dependencies_scanned == 0 %}
+
+            <p>
+                No supported exact-version dependencies found.
+            </p>
+
+
+        {% else %}
+
+            <p style="color: #00ff88;">
+                No known vulnerabilities were returned by OSV
+                for the checked package versions.
+            </p>
+
+        {% endif %}
+
+
+        <!-- OSV API ERRORS -->
+
+        {% if github_results.dependency_errors %}
+
+            <h3>Dependency Lookup Warnings</h3>
+
+            {% for dependency_error in github_results.dependency_errors %}
+
+                <p class="error">
+
+                    {{ dependency_error.package }}
+                    {{ dependency_error.version }}:
+
+                    {{ dependency_error.error }}
+
+                </p>
+
+            {% endfor %}
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+{% endif %}
+
+</div>
+
+
+<!-- FOOTER -->
+
+<footer>
+
+    REPOGUARD © 2026
+
+    <br><br>
+
+    <span>DEFEND THE CODE. PROTECT THE SYSTEM.</span>
+
+    <br><br>
+
+    Built for Ethical Security Research
+
+</footer>
+
+</div>
+
+
+<!-- TERMINAL ANIMATION -->
+
+<script>
+
+const messages = [
+
+    "[+] Initializing RepoGuard security engine...",
+
+    "[+] Loading code analysis modules...",
+
+    "[+] Security rules loaded.",
+
+    "[+] Ready for source code analysis."
+
+];
+
+let index = 0;
+
+const terminal = document.getElementById("terminalText");
+
+function typeMessage() {
+
+    if (index < messages.length) {
+
+        const line = document.createElement("div");
+
+        line.textContent = messages[index];
+
+        terminal.appendChild(line);
+
+        index++;
+
+        setTimeout(typeMessage, 900);
+
+    }
+
+}
+
+typeMessage();
+
+</script>
+
+</body>
+
+</html>
