@@ -9,7 +9,12 @@ from .github_scanner import fetch_github_repository
 from .finding_engine import process_findings
 from .dependency_scanner import parse_dependency_manifests
 from .osv_scanner import scan_dependencies
+from .website_scanner import scan_website
 
+
+# ==================================
+# FLASK CONFIGURATION
+# ==================================
 
 app = Flask(__name__)
 
@@ -21,6 +26,10 @@ ALLOWED_EXTENSIONS = {
 }
 
 
+# ==================================
+# MAIN ROUTE
+# ==================================
+
 @app.route("/", methods=["GET", "POST"])
 def index():
 
@@ -31,12 +40,16 @@ def index():
     github_results = None
     github_error = None
 
+    website_results = None
+    website_error = None
+
     if request.method == "POST":
 
         scan_type = request.form.get("scan_type", "file")
 
+
         # ==================================
-        # GITHUB REPOSITORY SCANNER
+        # 1. GITHUB REPOSITORY SCANNER
         # ==================================
 
         if scan_type == "github":
@@ -47,9 +60,7 @@ def index():
 
             if not repo_url:
 
-                github_error = (
-                    "Please enter a GitHub repository URL."
-                )
+                github_error = "Please enter a GitHub repository URL."
 
             else:
 
@@ -58,42 +69,31 @@ def index():
                     # Fetch GitHub repository
                     repository = fetch_github_repository(repo_url)
 
-                    # ==================================
-                    # SOURCE CODE SECURITY SCANNING
-                    # ==================================
-
+                    # Source code scanning
                     scanned, raw_findings = scan_source_files(
                         repository["files"]
                     )
 
-                    # Process and prioritize findings
+                    # Process security findings
                     findings, finding_summary = process_findings(
                         raw_findings
                     )
 
-                    # ==================================
-                    # DEPENDENCY SECURITY SCANNING
-                    # ==================================
-
-                    # Get dependency manifest files
+                    # Dependency scanning
                     dependency_files = repository.get(
                         "dependency_files", {}
                     )
 
-                    # Extract package names and versions
                     dependencies = parse_dependency_manifests(
                         dependency_files
                     )
 
-                    # Query OSV vulnerability database
+                    # OSV vulnerability database
                     dependency_findings, dependency_errors = (
                         scan_dependencies(dependencies)
                     )
 
-                    # ==================================
-                    # PREPARE GITHUB SECURITY REPORT
-                    # ==================================
-
+                    # Prepare GitHub report
                     github_results = {
 
                         "repo": (
@@ -103,7 +103,6 @@ def index():
 
                         "branch": repository["branch"],
 
-                        # Source code results
                         "scanned": scanned,
 
                         "findings": findings,
@@ -112,7 +111,6 @@ def index():
 
                         "limited": repository["limited"],
 
-                        # Dependency results
                         "dependency_manifest_count": len(
                             dependency_files
                         ),
@@ -131,8 +129,9 @@ def index():
 
                     github_error = str(exception)
 
+
         # ==================================
-        # LOCAL FILE SCANNER
+        # 2. LOCAL FILE SCANNER
         # ==================================
 
         elif scan_type == "file":
@@ -165,17 +164,17 @@ def index():
 
                             uploaded_file.save(file_path)
 
-                            # Scan uploaded file
+                            # Scan uploaded source code
                             scanned, raw_findings = scan_project(
                                 temp_dir
                             )
 
-                            # Process and prioritize findings
+                            # Process findings
                             findings, finding_summary = process_findings(
                                 raw_findings
                             )
 
-                            # Prepare local scan results
+                            # Prepare scan report
                             results = {
 
                                 "scanned": scanned,
@@ -183,18 +182,53 @@ def index():
                                 "findings": findings,
 
                                 "summary": finding_summary
+
                             }
 
                     except (OSError, ValueError):
 
                         error = "Unable to process this file."
 
+
+        # ==================================
+        # 3. WEBSITE SECURITY SCANNER
+        # ==================================
+
+        elif scan_type == "website":
+
+            website_url = request.form.get(
+                "website_url", ""
+            ).strip()
+
+            if not website_url:
+
+                website_error = "Please enter a website URL."
+
+            else:
+
+                try:
+
+                    # Execute website security scan
+                    website_results = scan_website(
+                        website_url
+                    )
+
+                except (ValueError, OSError) as exception:
+
+                    website_error = str(exception)
+
+
+        # ==================================
+        # INVALID SCAN REQUEST
+        # ==================================
+
         else:
 
-            github_error = "Invalid scan request."
+            error = "Invalid scan request. Choose file, github, or website."
+
 
     # ==================================
-    # RENDER WEBSITE
+    # RENDER FRONTEND
     # ==================================
 
     return render_template(
@@ -209,7 +243,12 @@ def index():
 
         github_results=github_results,
 
-        github_error=github_error
+        github_error=github_error,
+
+        website_results=website_results,
+
+        website_error=website_error
+
     )
 
 
@@ -232,7 +271,11 @@ def file_too_large(error):
 
         github_results=None,
 
-        github_error=None
+        github_error=None,
+
+        website_results=None,
+
+        website_error=None
 
     ), 413
 
@@ -250,4 +293,5 @@ if __name__ == "__main__":
         port=5000,
 
         debug=False
+
     )
